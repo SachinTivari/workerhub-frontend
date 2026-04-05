@@ -18,6 +18,7 @@ function RegisterWorker() {
     password: '',
     confirmPassword: '',
     category: '',
+    customCategory: '',
     hourly_rate: '',
     location: '',
     bio: '',
@@ -58,6 +59,12 @@ function RegisterWorker() {
       return
     }
 
+    // Validate phone number
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError('Please enter a valid 10-digit mobile number')
+      return
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match')
       return
@@ -72,7 +79,17 @@ function RegisterWorker() {
     setLoading(true)
 
     try {
-      const res = await axios.post(`${API_URL}/api/workers`, formData)
+      const submitData = { ...formData }
+      if (submitData.category === 'other') {
+        if (!submitData.customCategory || !submitData.customCategory.trim()) {
+          setError('Please enter a custom category name')
+          setLoading(false)
+          return
+        }
+        submitData.category = submitData.customCategory.trim()
+      }
+
+      const res = await axios.post(`${API_URL}/api/workers`, submitData)
       // Auto-login after registration
       localStorage.setItem('worker', JSON.stringify(res.data.worker))
       setSuccess(true)
@@ -142,7 +159,11 @@ function RegisterWorker() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="Enter phone number"
+                    placeholder="Enter 10-digit phone number"
+                    pattern="[0-9]{10}"
+                    maxLength="10"
+                    minLength="10"
+                    title="Please enter exactly 10 digits"
                     required
                   />
                 </div>
@@ -229,13 +250,28 @@ function RegisterWorker() {
                     required
                   >
                     <option value="">Select your category</option>
-                    {categories.map((cat) => (
-                      <option key={cat._id || cat.id} value={cat.name}>
-                        {cat.icon} {cat.name}
-                      </option>
-                    ))}
+                    <option value="Electrician">⚡ Electrician</option>
+                    <option value="Painter">🎨 Painter</option>
+                    <option value="Plumber">🔧 Plumber</option>
+                    <option value="Helper">👷 Helper</option>
+                    <option value="Mason">🧱 Mason</option>
+                    <option value="Carpenter">🪚 Carpenter</option>
+                    <option value="other">Other (Add New Category)</option>
                   </select>
                 </div>
+                {formData.category === 'other' && (
+                  <div className="form-group">
+                    <label>New Category Name *</label>
+                    <input
+                      type="text"
+                      name="customCategory"
+                      value={formData.customCategory || ''}
+                      onChange={handleChange}
+                      placeholder="E.g. Locksmith"
+                      required
+                    />
+                  </div>
+                )}
                 <div className="form-group">
                   <label>Daily Rate (₹) *</label>
                   <input

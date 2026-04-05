@@ -42,6 +42,12 @@ function BookingModal({ worker, onClose, onSuccess }) {
     setLoading(true)
     setError('')
 
+    if (!/^\d{10}$/.test(formData.customer_phone)) {
+      setError('Please enter a valid 10-digit mobile number')
+      setLoading(false)
+      return
+    }
+
     try {
       await axios.post(`${API_URL}/api/bookings`, {
         worker_id: worker._id || worker.id,
@@ -112,6 +118,11 @@ function BookingModal({ worker, onClose, onSuccess }) {
                 name="customer_phone"
                 value={formData.customer_phone}
                 onChange={handleChange}
+                placeholder="10-digit phone number"
+                pattern="[0-9]{10}"
+                maxLength="10"
+                minLength="10"
+                title="Please enter exactly 10 digits"
                 required
               />
             </div>
@@ -176,5 +187,5 @@ function BookingModal({ worker, onClose, onSuccess }) {
 
 export default BookingModal
 
-
+//sachin
 

@@ -3,7 +3,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: var(--bg-dark);
+  background-image: 
+    radial-gradient(ellipse 100% 80% at 50% 0%, rgba(99, 102, 241, 0.2), transparent 50%),
+    radial-gradient(ellipse 80% 60% at 0% 100%, rgba(6, 182, 212, 0.15), transparent 50%),
+    radial-gradient(ellipse 60% 50% at 100% 50%, rgba(244, 114, 182, 0.12), transparent 50%);
   position: relative;
   overflow: hidden;
   padding: 2rem;
@@ -106,26 +110,35 @@
 }
 
 .landing-title {
-  font-size: 3.5rem;
+  font-size: 4rem;
   font-weight: 800;
+  font-family: var(--font-display);
   color: #fff;
-  margin-bottom: 1rem;
-  letter-spacing: -1px;
-  line-height: 1.1;
+  margin-bottom: 1.25rem;
+  letter-spacing: -2px;
+  line-height: 1.05;
 }
 
 .landing-title span {
-  background: linear-gradient(135deg, #e94560, #ff6b6b);
+  background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+  background-size: 200% 200%;
+  animation: gradientShift 5s ease infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
 .landing-subtitle {
-  font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.7);
-  max-width: 500px;
+  font-size: 1.3rem;
+  color: var(--text-secondary);
+  max-width: 520px;
   margin: 0 auto;
+  line-height: 1.7;
 }
 
 /* Role Selection */
@@ -147,11 +160,11 @@
 }
 
 .role-card {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
   text-decoration: none;
   color: #fff;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -163,63 +176,79 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.05));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.role-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .role-card:hover {
-  transform: translateY(-10px) scale(1.02);
-  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-12px) scale(1.02);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
-.role-card:hover::before {
+.role-card:hover::before,
+.role-card:hover::after {
   opacity: 1;
 }
 
 /* Worker Card */
 .worker-card:hover {
-  background: rgba(233, 69, 96, 0.15);
-  border-color: #e94560;
-  box-shadow: 0 20px 40px rgba(233, 69, 96, 0.3);
+  background: rgba(244, 114, 182, 0.08);
+  border-color: rgba(244, 114, 182, 0.4);
+  box-shadow: 0 25px 50px rgba(244, 114, 182, 0.2), 0 0 80px rgba(244, 114, 182, 0.1);
 }
 
 .worker-card .role-icon-wrapper {
-  background: linear-gradient(135deg, #e94560, #ff6b6b);
+  background: linear-gradient(135deg, #f472b6, #ec4899);
+  box-shadow: 0 10px 40px rgba(244, 114, 182, 0.4);
 }
 
 .worker-card .role-cta {
-  background: linear-gradient(135deg, #e94560, #ff6b6b);
+  background: linear-gradient(135deg, #f472b6, #ec4899);
 }
 
 /* User Card */
 .user-card:hover {
-  background: rgba(52, 152, 219, 0.15);
-  border-color: #3498db;
-  box-shadow: 0 20px 40px rgba(52, 152, 219, 0.3);
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 25px 50px rgba(99, 102, 241, 0.2), 0 0 80px rgba(99, 102, 241, 0.1);
 }
 
 .user-card .role-icon-wrapper {
-  background: linear-gradient(135deg, #3498db, #2ecc71);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
 }
 
 .user-card .role-cta {
-  background: linear-gradient(135deg, #3498db, #2ecc71);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
 }
 
 /* Guest Card */
 .guest-card:hover {
-  background: rgba(155, 89, 182, 0.15);
-  border-color: #9b59b6;
-  box-shadow: 0 20px 40px rgba(155, 89, 182, 0.3);
+  background: rgba(6, 182, 212, 0.08);
+  border-color: rgba(6, 182, 212, 0.4);
+  box-shadow: 0 25px 50px rgba(6, 182, 212, 0.2), 0 0 80px rgba(6, 182, 212, 0.1);
 }
 
 .guest-card .role-icon-wrapper {
-  background: linear-gradient(135deg, #9b59b6, #e74c3c);
+  background: linear-gradient(135deg, #06b6d4, #14b8a6);
+  box-shadow: 0 10px 40px rgba(6, 182, 212, 0.4);
 }
 
 .guest-card .role-cta {
-  background: linear-gradient(135deg, #9b59b6, #e74c3c);
+  background: linear-gradient(135deg, #06b6d4, #14b8a6);
 }
 
 .role-icon-wrapper {

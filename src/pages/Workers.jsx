@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import axios from 'axios'
 import WorkerCard from '../components/WorkerCard'
@@ -9,31 +9,14 @@ function Workers() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [workers, setWorkers] = useState([])
   const [categories, setCategories] = useState([])
-  const [locations, setLocations] = useState([])
   const [loading, setLoading] = useState(true)
-  const [locationSearch, setLocationSearch] = useState(searchParams.get('location') || '')
-  const [showLocationSuggestions, setShowLocationSuggestions] = useState(false)
-  const locationRef = useRef(null)
   const [filters, setFilters] = useState({
     category: searchParams.get('category') || '',
-    availability: searchParams.get('availability') || '',
-    location: searchParams.get('location') || ''
+    availability: searchParams.get('availability') || ''
   })
 
   useEffect(() => {
     fetchCategories()
-    fetchLocations()
-  }, [])
-
-  // Close location suggestions when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (locationRef.current && !locationRef.current.contains(event.target)) {
-        setShowLocationSuggestions(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
   useEffect(() => {
@@ -49,22 +32,12 @@ function Workers() {
     }
   }
 
-  const fetchLocations = async () => {
-    try {
-      const res = await axios.get(`${API_URL}/api/locations`)
-      setLocations(res.data)
-    } catch (error) {
-      console.error('Error fetching locations:', error)
-    }
-  }
-
   const fetchWorkers = async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
       if (filters.category) params.append('category', filters.category)
       if (filters.availability) params.append('availability', filters.availability)
-      if (filters.location) params.append('location', filters.location)
       
       const res = await axios.get(`${API_URL}/api/workers?${params}`)
       setWorkers(res.data)
@@ -76,40 +49,20 @@ function Workers() {
   }
 
   const handleFilterChange = (key, value) => {
-    const newFilters = { ...filters, [key]: value }
-    setFilters(newFilters)
-    
-    // Update URL params
-    const params = {}
-    if (newFilters.category) params.category = newFilters.category
-    if (newFilters.location) params.location = newFilters.location
-    setSearchParams(params)
-  }
-
-  const clearFilters = () => {
-    setFilters({ category: '', availability: '', location: '' })
-    setLocationSearch('')
-    setSearchParams({})
-  }
-
-  const handleLocationSearch = (value) => {
-    setLocationSearch(value)
-    setShowLocationSuggestions(true)
-    // Apply filter after typing stops (debounce effect)
-    if (value.length >= 2 || value === '') {
-      handleFilterChange('location', value)
+    setFilters({ ...filters, [key]: value })
+    if (key === 'category') {
+      if (value) {
+        setSearchParams({ category: value })
+      } else {
+        setSearchParams({})
+      }
     }
   }
 
-  const selectLocation = (loc) => {
-    setLocationSearch(loc)
-    handleFilterChange('location', loc)
-    setShowLocationSuggestions(false)
+  const clearFilters = () => {
+    setFilters({ category: '', availability: '' })
+    setSearchParams({})
   }
-
-  const filteredLocations = locations.filter(loc => 
-    loc.toLowerCase().includes(locationSearch.toLowerCase())
-  )
 
   return (
     <div className="workers-page">
@@ -125,46 +78,13 @@ function Workers() {
         {/* Filters */}
         <div className="filters-section">
           <div className="filters-grid">
-            <div className="filter-group" ref={locationRef}>
-              <label>📍 Location</label>
-              <div className="location-filter-wrapper">
-                <span className="location-icon">🔍</span>
-                <input
-                  type="text"
-                  placeholder="Search location..."
-                  value={locationSearch}
-                  onChange={(e) => handleLocationSearch(e.target.value)}
-                  onFocus={() => setShowLocationSuggestions(true)}
-                />
-                {showLocationSuggestions && filteredLocations.length > 0 && (
-                  <div className="location-suggestions">
-                    <div 
-                      className="location-suggestion-item"
-                      onClick={() => selectLocation('')}
-                    >
-                      📍 All Locations
-                    </div>
-                    {filteredLocations.map((loc, index) => (
-                      <div 
-                        key={index} 
-                        className={`location-suggestion-item ${filters.location === loc ? 'active' : ''}`}
-                        onClick={() => selectLocation(loc)}
-                      >
-                        📍 {loc}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
             <div className="filter-group">
-              <label>💼 Category</label>
+              <label>Category</label>
               <select 
                 value={filters.category} 
                 onChange={(e) => handleFilterChange('category', e.target.value)}
               >
-                <option value="">All Categories</option>
+                <option value="">Select Category</option>
                 {categories.map((cat) => (
                   <option key={cat._id || cat.id} value={cat.name}>
                     {cat.icon} {cat.name}
@@ -174,28 +94,26 @@ function Workers() {
             </div>
 
             <div className="filter-group">
-              <label>🟢 Availability</label>
+              <label>Availability</label>
               <select 
                 value={filters.availability} 
                 onChange={(e) => handleFilterChange('availability', e.target.value)}
               >
-                <option value="">All Status</option>
-                <option value="available">✅ Available Now</option>
-                <option value="busy">🔴 Busy</option>
-                <option value="offline">⚫ Offline</option>
+                <option value="">All</option>
+                <option value="available">Available Now</option>
+                <option value="busy">Busy</option>
+                <option value="offline">Offline</option>
               </select>
             </div>
 
             <button className="btn btn-secondary clear-btn" onClick={clearFilters}>
-              ✕ Clear Filters
+              Clear Filters
             </button>
           </div>
 
           <div className="results-count">
             Found <span>{workers.length}</span> workers
-            {filters.location && ` in ${filters.location}`}
-            {filters.category && ` • ${filters.category}`}
-            {filters.availability && ` • ${filters.availability === 'available' ? 'Available' : filters.availability === 'busy' ? 'Busy' : 'Offline'}`}
+            {filters.category && ` in ${filters.category}`}
           </div>
         </div>
 

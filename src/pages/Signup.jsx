@@ -32,6 +32,11 @@ function Signup() {
       return
     }
 
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError('Please enter a valid 10-digit mobile number')
+      return
+    }
+
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters')
       return
@@ -101,7 +106,11 @@ function Signup() {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              placeholder="Enter your phone"
+              placeholder="Enter 10-digit phone number"
+              pattern="[0-9]{10}"
+              maxLength="10"
+              minLength="10"
+              title="Please enter exactly 10 digits"
               required
             />
           </div>

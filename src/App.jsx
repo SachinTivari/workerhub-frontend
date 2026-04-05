@@ -34,20 +34,20 @@ function App() {
   return (
     <Router>
       <Layout>
-        <Routes>
+          <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/home" element={<Home />} />
-          <Route path="/workers" element={<Workers />} />
-          <Route path="/worker/:id" element={<WorkerDetail />} />
-          <Route path="/register" element={<RegisterWorker />} />
+            <Route path="/workers" element={<Workers />} />
+            <Route path="/worker/:id" element={<WorkerDetail />} />
+            <Route path="/register" element={<RegisterWorker />} />
           <Route path="/worker-login" element={<WorkerLogin />} />
           <Route path="/worker-forgot-password" element={<WorkerForgotPassword />} />
           <Route path="/worker-dashboard" element={<WorkerDashboard />} />
-          <Route path="/bookings" element={<Bookings />} />
-          <Route path="/login" element={<Login />} />
+            <Route path="/bookings" element={<Bookings />} />
+            <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<UserForgotPassword />} />
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
+            <Route path="/signup" element={<Signup />} />
+          </Routes>
       </Layout>
     </Router>
   )

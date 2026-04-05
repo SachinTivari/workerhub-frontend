@@ -204,8 +204,6 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius);
   padding: 30px;
-  position: sticky;
-  top: 100px;
 }
 
 .booking-card h3 {
